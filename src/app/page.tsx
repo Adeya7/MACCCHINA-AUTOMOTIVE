@@ -1,99 +1,126 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Suspense, useMemo, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import VehicleYearSelect from "@/components/VehicleYearSelect";
+import { bodyTypeShowcase, dealerProfilePreviews } from "@/data/marketplace-homepage";
+import { findManufacturer, homepageFeaturedManufacturers } from "@/data/manufacturer-catalogue";
+import { VEHICLE_CATEGORIES } from "@/data/vehicle-categories";
+import { useDashboardData } from "@/app/dashboard/DashboardDataProvider";
+import { toMarketplaceVehicle } from "@/lib/marketplace-vehicle";
+import type { MarketplaceVehicle } from "@/lib/marketplace-vehicle";
+import { formatCurrency } from "@/lib/currency";
+import styles from "./homepage.module.css";
 
-type Vehicle = {
-  make: string;
-  model: string;
-  year: number;
-  price: number;
-  mileage: string;
-  fuel: string;
-  image: string;
-  imageAlt: string;
-  tag: string;
-};
-
-const vehicles: Vehicle[] = [
-  { make: "Mercedes-Benz", model: "E-Class E 300", year: 2022, price: 58900, mileage: "18,420 km", fuel: "Petrol · Automatic", image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1100&q=85", imageAlt: "Silver luxury sedan in a modern architectural setting", tag: "EDITOR’S PICK" },
-  { make: "BMW", model: "X5 xDrive40i", year: 2023, price: 76250, mileage: "12,860 km", fuel: "Petrol · Automatic", image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1100&q=85", imageAlt: "Dark premium SUV on a city street", tag: "PASSPORT READY" },
-  { make: "Porsche", model: "Taycan 4S", year: 2022, price: 91400, mileage: "9,240 km", fuel: "Electric · Automatic", image: "https://images.unsplash.com/photo-1611859266238-4b98091d9d9b?auto=format&fit=crop&w=1100&q=85", imageAlt: "Electric sports car photographed in dramatic light", tag: "LOW MILEAGE" },
-];
+type Filters = { make: string; model: string; budget: string; year: string; category: string; bodyType: string; fuel: string; transmission: string; engineCc: string; drivetrain: string; bodyStyle: string; seating: string };
+const emptyFilters: Filters = { make: "", model: "", budget: "", year: "", category: "", bodyType: "", fuel: "", transmission: "", engineCc: "", drivetrain: "", bodyStyle: "", seating: "" };
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
-  return <span aria-hidden="true" className="arrow">{diagonal ? "↗" : "→"}</span>;
+  return <span aria-hidden="true">{diagonal ? "↗" : "→"}</span>;
 }
 
-function Brand({ light = false }: { light?: boolean }) {
-  return <a href="#home" className={`brand${light ? " brand-light" : ""}`} aria-label="MACCHINA Automotive home"><span className="brand-mark">M</span><span className="brand-word">MACCHINA<span className="brand-sub">AUTOMOTIVE</span></span></a>;
+function Brand() {
+  return <a href="#home" className={styles.brand} aria-label="MACCHINA Automotive home"><span className={styles.brandMark}>M</span><span>MACCHINA<small>AUTOMOTIVE</small></span></a>;
 }
 
-function VehicleSearch({ onSearch }: { onSearch: (make: string, model: string, budget: string) => void }) {
-  const [make, setMake] = useState("Any make");
-  const [model, setModel] = useState("");
-  const [budget, setBudget] = useState("Any budget");
-  const [applied, setApplied] = useState(false);
+function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
+  return <p className={`${styles.eyebrow} ${light ? styles.eyebrowLight : ""}`}><span />{children}</p>;
+}
 
-  function search(event: FormEvent<HTMLFormElement>) {
+function VehicleSearch({ filters, onChange, onSearch, catalogue, vehicles }: { filters: Filters; onChange: (filters: Filters) => void; onSearch: (filters: Filters) => void; catalogue: ReturnType<typeof useDashboardData>["manufacturerCatalogue"]; vehicles: MarketplaceVehicle[] }) {
+  const manufacturer = findManufacturer(filters.make, catalogue);
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setApplied(true);
-    onSearch(make, model, budget);
-    document.getElementById("featured")?.scrollIntoView({ behavior: "smooth" });
+    onSearch(filters);
+    document.getElementById("vehicles")?.scrollIntoView({ behavior: "smooth" });
   }
-
-  return <form className="search-panel" onSubmit={search}>
-    <div className="search-field"><label htmlFor="make">Make</label><select id="make" value={make} onChange={(event) => { setMake(event.target.value); setApplied(false); }}><option>Any make</option>{[...new Set(vehicles.map((vehicle) => vehicle.make))].map((item) => <option key={item}>{item}</option>)}</select></div>
-    <div className="search-field"><label htmlFor="model">Model</label><input id="model" placeholder="e.g. E-Class" value={model} onChange={(event) => { setModel(event.target.value); setApplied(false); }} /></div>
-    <div className="search-field"><label htmlFor="budget">Price range</label><select id="budget" value={budget} onChange={(event) => { setBudget(event.target.value); setApplied(false); }}><option>Any budget</option><option>Under $60,000</option><option>$60,000 – $80,000</option><option>$80,000+</option></select></div>
-    <button className="button button-blue search-button" type="submit">Find a vehicle <Arrow /></button>
-    {applied && <span className="sr-only" role="status">Vehicle filters applied.</span>}
+  return <form className={styles.searchForm} onSubmit={submit}>
+    <label><span>Manufacturer</span><input list="marketplace-makes" value={filters.make} placeholder="Any make" onChange={(event) => onChange({ ...filters, make: event.target.value, model: "" })} /><datalist id="marketplace-makes">{catalogue.map((item) => <option key={item.name} value={item.name} />)}</datalist></label>
+    <label><span>Model</span><input list="marketplace-models" value={filters.model} placeholder={manufacturer ? `Any ${manufacturer.name} model` : "Any model"} onChange={(event) => onChange({ ...filters, model: event.target.value })} /><datalist id="marketplace-models">{(manufacturer?.models ?? []).map((item) => <option key={item} value={item} />)}</datalist></label>
+    <label><span>Maximum price</span><select value={filters.budget} onChange={(event) => onChange({ ...filters, budget: event.target.value })}><option value="">Any price</option><option value="5000000">KSh 5 million</option><option value="10000000">KSh 10 million</option><option value="15000000">KSh 15 million</option></select></label>
+    <label><span>Year</span><Suspense fallback={<select disabled aria-label="Vehicle year"><option>Any year</option></select>}><VehicleYearSelect id="marketplace-year" value={filters.year || "All Years"} onChange={(year) => onChange({ ...filters, year: year === "All Years" ? "" : year })} /></Suspense></label>
+    <label><span>Vehicle category</span><select value={filters.category} onChange={(event) => onChange({ ...filters, category: event.target.value })}><option value="">Any category</option>{VEHICLE_CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select></label>
+    <label><span>Fuel type</span><select value={filters.fuel} onChange={(event) => onChange({ ...filters, fuel: event.target.value })}><option value="">Any fuel type</option>{[...new Set(vehicles.map((vehicle) => vehicle.fuelType))].sort().map((fuel) => <option key={fuel}>{fuel}</option>)}</select></label>
+    <label><span>Transmission</span><select value={filters.transmission} onChange={(event) => onChange({ ...filters, transmission: event.target.value })}><option value="">Any transmission</option>{[...new Set(vehicles.map((vehicle) => vehicle.transmission))].sort().map((transmission) => <option key={transmission}>{transmission}</option>)}</select></label>
+    <label><span>Maximum engine capacity</span><select value={filters.engineCc} onChange={(event) => onChange({ ...filters, engineCc: event.target.value })}><option value="">Any recorded capacity</option>{[1000, 1500, 2000, 3000, 5000].map((capacity) => <option key={capacity} value={capacity}>{capacity.toLocaleString("en-KE")} cc</option>)}</select></label>
+    <label><span>Drivetrain</span><input value={filters.drivetrain} onChange={(event) => onChange({ ...filters, drivetrain: event.target.value })} placeholder="e.g. AWD" /></label>
+    <label><span>Body style</span><input value={filters.bodyStyle} onChange={(event) => onChange({ ...filters, bodyStyle: event.target.value })} placeholder="e.g. Estate" /></label>
+    <label><span>Seating capacity</span><select value={filters.seating} onChange={(event) => onChange({ ...filters, seating: event.target.value })}><option value="">Any seats</option>{[2, 4, 5, 7, 8, 12, 14, 18, 30].map((seats) => <option key={seats}>{seats}</option>)}</select></label>
+    <button className={styles.searchButton} type="submit">Find a vehicle <Arrow /></button>
   </form>;
 }
 
-function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
-  return <article className="vehicle-card">
-    <a href="#contact" className="vehicle-image" style={{ backgroundImage: `url("${vehicle.image}")` }} aria-label={`Enquire about the ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
-      <span className="demo-tag">DEMO VEHICLE</span><span className="vehicle-tag">{vehicle.tag}</span><span className="image-arrow"><Arrow diagonal /></span>
-    </a>
-    <div className="vehicle-info"><p className="vehicle-year">{vehicle.year} <span>·</span> {vehicle.mileage}</p><h3>{vehicle.make} <span>{vehicle.model}</span></h3><p className="vehicle-spec">{vehicle.fuel}</p><div className="vehicle-bottom"><strong>${vehicle.price.toLocaleString("en-US")}</strong><a href="#contact" aria-label={`View details for ${vehicle.make} ${vehicle.model}`}>View vehicle <Arrow /></a></div></div>
+function VehicleCard({ vehicle }: { vehicle: MarketplaceVehicle }) {
+  const usage = vehicle.mileageKm !== undefined ? `${vehicle.mileageKm.toLocaleString("en-KE")} km` : vehicle.operatingHours !== undefined ? `${vehicle.operatingHours.toLocaleString("en-KE")} hours` : "Usage not supplied";
+  return <article className={styles.vehicleCard}>
+    <Link className={styles.vehiclePhoto} href={`/vehicles/${vehicle.id}`} aria-label={`View fictional ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
+      <Image src={vehicle.image} alt={vehicle.imageDescription} fill sizes="(max-width: 680px) 100vw, (max-width: 1050px) 50vw, 33vw" unoptimized={vehicle.image.startsWith("data:") || vehicle.image.startsWith("blob:")} />
+      {vehicle.imageIsIllustrative && <span className={styles.photoDisclaimer}>Illustrative stock photo</span>}<span className={styles.photoArrow}><Arrow diagonal /></span>
+    </Link>
+    <div className={styles.vehicleDetails}><p className={styles.vehicleMeta}>{vehicle.year} <i aria-hidden="true">&middot;</i> {vehicle.category} <i aria-hidden="true">&middot;</i> {usage}</p><h3>{vehicle.make} <span>{vehicle.model}</span></h3><p className={styles.vehicleSpec}>{vehicle.fuelType} <i aria-hidden="true">&middot;</i> {vehicle.transmission}</p><div className={styles.vehiclePrice}><strong>{formatCurrency(vehicle.price.amount, vehicle.price.currency)}</strong><Link href={`/vehicles/${vehicle.id}`}>View details <Arrow /></Link></div></div>
   </article>;
 }
 
-function SectionLabel({ children, light = false }: { children: string; light?: boolean }) {
-  return <p className={`section-label${light ? " section-label-light" : ""}`}><span />{children}</p>;
-}
-
 export default function Home() {
+  const { vehicles: inventoryVehicles, manufacturerCatalogue } = useDashboardData();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeMake, setActiveMake] = useState("All vehicles");
-  const [searchMake, setSearchMake] = useState("Any make");
-  const [searchModel, setSearchModel] = useState("");
-  const [searchBudget, setSearchBudget] = useState("Any budget");
-  const filteredVehicles = useMemo(() => vehicles.filter((vehicle) => {
-    const selectedMake = searchMake !== "Any make" ? searchMake : activeMake;
-    const makeMatches = selectedMake === "All vehicles" || selectedMake === "Any make" || vehicle.make === selectedMake;
-    const modelMatches = !searchModel || `${vehicle.make} ${vehicle.model}`.toLowerCase().includes(searchModel.toLowerCase());
-    const budgetMatches = searchBudget === "Any budget" || (searchBudget === "Under $60,000" && vehicle.price < 60000) || (searchBudget === "$60,000 – $80,000" && vehicle.price >= 60000 && vehicle.price <= 80000) || (searchBudget === "$80,000+" && vehicle.price > 80000);
-    return makeMatches && modelMatches && budgetMatches;
-  }), [activeMake, searchMake, searchModel, searchBudget]);
+  const [formFilters, setFormFilters] = useState<Filters>(emptyFilters);
+  const [appliedFilters, setAppliedFilters] = useState<Filters>(emptyFilters);
+  const marketplaceVehicles = useMemo(() => inventoryVehicles.map(toMarketplaceVehicle).filter((vehicle): vehicle is MarketplaceVehicle => vehicle !== null), [inventoryVehicles]);
+  const vehicles = useMemo(() => marketplaceVehicles.filter((vehicle) => {
+    const make = findManufacturer(appliedFilters.make, manufacturerCatalogue)?.name ?? appliedFilters.make;
+    return (!make || vehicle.make.toLowerCase() === make.toLowerCase())
+      && (!appliedFilters.model || `${vehicle.make} ${vehicle.model}`.toLowerCase().includes(appliedFilters.model.toLowerCase()))
+      && (!appliedFilters.budget || vehicle.price.amount <= Number(appliedFilters.budget))
+      && (!appliedFilters.year || vehicle.year === Number(appliedFilters.year))
+      && (!appliedFilters.category || vehicle.category === appliedFilters.category)
+      && (!appliedFilters.bodyType || vehicle.bodyType === appliedFilters.bodyType)
+      && (!appliedFilters.fuel || vehicle.fuelType === appliedFilters.fuel)
+      && (!appliedFilters.transmission || vehicle.transmission === appliedFilters.transmission)
+      && (!appliedFilters.engineCc || (typeof vehicle.specifications.engineCapacityCc === "number" && vehicle.specifications.engineCapacityCc <= Number(appliedFilters.engineCc)))
+      && (!appliedFilters.drivetrain || String(vehicle.specifications.drivetrain ?? "").toLowerCase().includes(appliedFilters.drivetrain.toLowerCase()))
+      && (!appliedFilters.bodyStyle || String(vehicle.specifications.bodyStyle ?? "").toLowerCase().includes(appliedFilters.bodyStyle.toLowerCase()))
+      && (!appliedFilters.seating || Number(vehicle.specifications.seatingCapacity) === Number(appliedFilters.seating));
+  }), [appliedFilters, marketplaceVehicles, manufacturerCatalogue]);
 
-  return <main id="home">
-    <div className="announcement"><span className="announcement-dot" />THE NEXT STANDARD IN AUTOMOTIVE RETAIL<span className="announcement-divider">/</span><a href="#passport">Discover the Trust Passport <Arrow /></a></div>
-    <header className="site-header"><div className="nav-wrap"><Brand /><nav className="desktop-nav" aria-label="Main navigation"><a className="nav-active" href="#home">Home</a><a href="#featured">Browse Vehicles</a><a href="#passport">Trust Passport</a><a href="#about">About</a></nav><a href="#featured" className="button button-dark nav-cta">Explore inventory <Arrow /></a><button className="mobile-menu" type="button" aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen((open) => !open)}><span>{menuOpen ? "Close" : "Menu"}</span><span aria-hidden="true">{menuOpen ? "\u00d7" : "\u2630"}</span></button>{menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">{[["Home", "#home"], ["Browse Vehicles", "#featured"], ["Trust Passport", "#passport"], ["About", "#about"]].map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}<Arrow /></a>)}</nav>}</div></header>
+  function selectMake(make: string) {
+    const next = { ...emptyFilters, make };
+    setFormFilters(next);
+    setAppliedFilters(next);
+    document.getElementById("vehicles")?.scrollIntoView({ behavior: "smooth" });
+  }
+  function selectCategory(category: string) {
+    const next = { ...emptyFilters, bodyType: category };
+    setFormFilters(next);
+    setAppliedFilters(next);
+    document.getElementById("vehicles")?.scrollIntoView({ behavior: "smooth" });
+  }
 
-    <section className="hero"><div className="hero-image" role="img" aria-label="Premium modern electric sedan in a dramatic architectural setting" /><div className="hero-shade" /><div className="hero-content page-width"><SectionLabel light>THE FUTURE OF AUTOMOTIVE RETAIL</SectionLabel><h1>Confidence looks<br />good <em>on you.</em></h1><p className="hero-copy">A more considered way to find your next vehicle. Exceptional cars, thoughtfully selected, with the story behind every mile.</p><div className="hero-actions"><a className="button button-blue" href="#featured">Explore vehicles <Arrow /></a><a className="text-link text-link-light" href="#passport">Discover the Trust Passport <Arrow diagonal /></a></div><div className="hero-note"><span className="hero-note-line" /><span>Every vehicle has a story.<br /><strong>Know it before you go.</strong></span></div></div><div className="hero-index">01 <span>/</span> 03</div><div className="hero-caption"><span>DESIGNED FOR A BETTER DRIVE</span><span>MACCHINA AUTOMOTIVE — 2026</span></div></section>
+  return <main id="home" className={styles.home}>
+    <div className={styles.announcement}><span />A MORE CONSIDERED WAY TO MOVE <i /><a href="#trust">Discover the Vehicle Trust Passport <Arrow /></a></div>
+    <header className={styles.header}><div className={styles.navInner}><Brand /><nav className={styles.desktopNav} aria-label="Main navigation"><a href="#home" aria-current="page">Home</a><a href="#vehicles">Browse vehicles</a><a href="/commercial-vehicles">Trucks & commercial</a><a href="/specialist-machinery">Specialist machinery</a><a href="#trust">Trust Passport</a><a href="#about">About</a></nav><a href="/dashboard" className={styles.dealerLink}>Dealer workspace <Arrow diagonal /></a><button className={styles.menuButton} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen((open) => !open)} type="button"><span>{menuOpen ? "Close" : "Menu"}</span><b aria-hidden="true">{menuOpen ? "×" : "☰"}</b></button></div>{menuOpen && <nav className={styles.mobileNav} id="mobile-nav" aria-label="Mobile navigation">{[["Home", "#home"], ["Browse vehicles", "#vehicles"], ["Trucks & commercial", "/commercial-vehicles"], ["Specialist machinery", "/specialist-machinery"], ["Trust Passport", "#trust"], ["About", "#about"], ["Dealer workspace", "/dashboard"]].map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}<Arrow /></a>)}</nav>}</header>
 
-    <section className="finder page-width" aria-label="Search vehicles"><div className="finder-heading"><div><SectionLabel>YOUR NEXT CHAPTER STARTS HERE</SectionLabel><h2>Find your <em>drive.</em></h2></div><span className="finder-count">Curated for the way you move</span></div><VehicleSearch onSearch={(make, model, budget) => { setSearchMake(make); setSearchModel(model); setSearchBudget(budget); setActiveMake("All vehicles"); }} /></section>
+    <section className={styles.hero} aria-labelledby="hero-title"><div className={styles.heroPhoto}><Image src="/images/demo/hero.webp" alt="Illustrative sports car in a contemporary showroom, not a marketplace listing" fill priority sizes="100vw" /></div><div className={styles.heroOverlay} /><div className={styles.heroInner}><Eyebrow light>THE NEXT STANDARD IN AUTOMOTIVE RETAIL</Eyebrow><h1 id="hero-title">Move with<br /><em>confidence.</em></h1><p>A clearer way to discover your next vehicle. Explore considered listings and the information behind every journey.</p><div className={styles.heroActions}><a href="#vehicles" className={styles.primaryButton}>Explore vehicles <Arrow /></a><a href="#trust" className={styles.heroTextLink}>The Trust Passport <Arrow diagonal /></a></div><div className={styles.heroFoot}><span>01 <i>/ 04</i></span><b>ILLUSTRATIVE PHOTOGRAPHY</b><span>BUILT FOR KENYA. READY FOR THE WORLD.</span></div></div><div className={styles.heroCaption}>MACCHINA AUTOMOTIVE <span>·</span> 2026</div></section>
 
-    <section id="featured" className="featured section-pad"><div className="page-width"><div className="section-heading"><div><SectionLabel>THE MACCHINA SELECTION</SectionLabel><h2>Considered cars.<br /><em>Clear histories.</em></h2></div><a className="text-link" href="#featured">View all vehicles <Arrow /></a></div><div className="inventory-toolbar"><p>Every listing is a <strong>fictional demonstration vehicle</strong> created to showcase the MACCHINA experience.{filteredVehicles.length === 0 && <><br /><strong>No demo vehicles match those filters.</strong></>}</p><div className="filter-pills" aria-label="Filter demonstration vehicles">{["All vehicles", "Mercedes-Benz", "BMW", "Porsche"].map((item) => <button key={item} type="button" onClick={() => { setActiveMake(item); setSearchMake("Any make"); setSearchModel(""); setSearchBudget("Any budget"); }} className={activeMake === item ? "pill pill-active" : "pill"}>{item}</button>)}</div></div><div className="vehicle-grid">{filteredVehicles.map((vehicle) => <VehicleCard key={vehicle.model} vehicle={vehicle} />)}</div><div className="demo-disclaimer"><span className="info-icon">i</span><span>Demonstration inventory only. Vehicles, specifications, and prices shown are fictional and not available for purchase.</span></div></div></section>
+    <section className={styles.finder} aria-labelledby="finder-title"><div className={styles.finderHeading}><div><Eyebrow>YOUR NEXT CHAPTER STARTS HERE</Eyebrow><h2 id="finder-title">Find your <em>drive.</em></h2></div><p>Search the demonstration catalogue<br />with the details that matter to you.</p></div><VehicleSearch filters={formFilters} onChange={setFormFilters} onSearch={setAppliedFilters} catalogue={manufacturerCatalogue} vehicles={marketplaceVehicles} /></section>
 
-    <section id="passport" className="passport section-pad"><div className="page-width passport-layout"><div className="passport-copy"><SectionLabel light>INTRODUCING THE VEHICLE TRUST PASSPORT</SectionLabel><h2>Every car has a past.<br /><em>Now you can see it.</em></h2><p>A vehicle’s history shouldn’t be a mystery. The MACCHINA Trust Passport brings key vehicle information together in one clear, considered view—so every decision starts with understanding.</p><a className="button button-white" href="#about">Explore the Trust Passport <Arrow /></a><div className="passport-footnote"><span>01</span><span>CLARITY, BUILT INTO EVERY JOURNEY</span></div></div><div className="passport-visual"><div className="passport-glow" /><div className="passport-card"><div className="passport-card-top"><span className="passport-logo">M<span>·</span></span><span className="verified-badge">✓ VERIFIED DEMO</span></div><div className="passport-car"><div className="car-silhouette"><span /></div><div><small>VEHICLE TRUST PASSPORT</small><h3>Mercedes-Benz E 300</h3><p>2022 <span>·</span> Demonstration record</p></div></div><div className="passport-divider" /><div className="passport-checks"><div><span className="check-icon">✓</span><span><strong>Identity & specifications</strong><small>Record reviewed</small></span><b>VERIFIED</b></div><div><span className="check-icon">✓</span><span><strong>History overview</strong><small>Demo information</small></span><b>ON FILE</b></div><div><span className="check-icon">✓</span><span><strong>Inspection summary</strong><small>Dealer supplied</small></span><b>ON FILE</b></div></div><div className="passport-card-bottom"><span>MACCHINA AUTOMOTIVE</span><span>MP · 000 284</span></div></div><div className="visual-caption">A CLEARER PICTURE, FROM THE START <span>↗</span></div></div></div></section>
+    <section id="vehicles" className={styles.featured} aria-labelledby="vehicles-title"><div className={styles.sectionHead}><div><Eyebrow>THE MACCHINA SELECTION</Eyebrow><h2 id="vehicles-title">Considered vehicles.<br /><em>Clear information.</em></h2></div><p>Fictional demonstration listings<br />priced in Kenyan shillings.</p></div><div className={styles.resultsLine}><span>{vehicles.length.toString().padStart(2, "0")} DEMONSTRATION VEHICLES</span>{Object.values(appliedFilters).some(Boolean) && <button type="button" onClick={() => { setFormFilters(emptyFilters); setAppliedFilters(emptyFilters); }}>Clear filters <Arrow /></button>}</div>{vehicles.length ? <div className={styles.vehicleGrid}>{vehicles.map((vehicle) => <VehicleCard key={vehicle.id} vehicle={vehicle} />)}</div> : <div className={styles.emptyResults}><h3>No demonstration vehicles match those filters.</h3><p>Try another manufacturer, model, year, price or category.</p><button className={styles.outlineButton} onClick={() => { setFormFilters(emptyFilters); setAppliedFilters(emptyFilters); }} type="button">Clear all filters</button></div>}<p className={styles.demoNote}>All vehicles, specifications and prices shown are fictional. Photography is illustrative stock imagery and does not depict the listed demonstration vehicle.</p></section>
 
-    <section id="about" className="why section-pad"><div className="page-width"><div className="why-heading"><div><SectionLabel>BUILT AROUND WHAT MATTERS</SectionLabel><h2>Better for the people<br />behind <em>the wheel.</em></h2></div><p>Good automotive retail is built on good relationships. We give buyers and dealerships a clearer way to find each other, built on confidence from the first click.</p></div><div className="benefit-grid"><article className="benefit-card"><span className="benefit-number">01</span><div className="benefit-icon">⌕</div><h3>For the considered buyer</h3><p>Discover standout vehicles with the details you need to make your next move with confidence.</p><a href="#featured">Find your next vehicle <Arrow /></a></article><article className="benefit-card"><span className="benefit-number">02</span><div className="benefit-icon">▤</div><h3>For the trusted dealer</h3><p>Present your inventory with clarity and build stronger connections with serious buyers.</p><a href="#contact">Partner with MACCHINA <Arrow /></a></article><article className="benefit-card"><span className="benefit-number">03</span><div className="benefit-icon">◈</div><h3>Confidence by design</h3><p>Make meaningful vehicle information easier to understand at every step of the journey.</p><a href="#passport">Meet the Trust Passport <Arrow /></a></article></div></div></section>
+    <section className={styles.discovery} aria-label="Explore the catalogue"><div className={styles.discoveryIntro}><Eyebrow>MAKE IT YOURS</Eyebrow><h2>A world of ways<br /><em>to get there.</em></h2><p>Start with the marque you know, or browse by the shape of your next journey.</p><a className={styles.textAction} href="/commercial-vehicles">Explore trucks & commercial vehicles <Arrow /></a><br /><a className={styles.textAction} href="/specialist-machinery">Browse specialist machinery <Arrow /></a></div><div className={styles.marques}><div className={styles.subhead}><h3>Browse by manufacturer</h3><span>01 — 02</span></div><div className={styles.marqueList}>{homepageFeaturedManufacturers.map((make, i) => <button type="button" key={make} onClick={() => selectMake(make)}><small>0{i + 1}</small><strong>{make}</strong><Arrow diagonal /></button>)}</div></div><div className={styles.bodyTypes}><div className={styles.subhead}><h3>Browse by body type</h3><span>SELECT A CATEGORY</span></div><div className={styles.bodyTypeGrid}>{bodyTypeShowcase.map((body) => <button className={styles.bodyType} type="button" key={body.value} onClick={() => selectCategory(body.value)}><span className={styles.bodyPhoto}><Image src={body.image} alt={body.imageAlt} fill sizes="(max-width: 680px) 100vw, 25vw" /></span><span className={styles.bodyText}><strong>{body.label}</strong><small>{body.description}</small><Arrow diagonal /></span></button>)}</div></div></section>
 
-    <section id="contact" className="closing-cta"><div className="page-width closing-inner"><div><SectionLabel light>YOUR ROAD, YOUR TERMS</SectionLabel><h2>Move forward<br />with <em>confidence.</em></h2></div><a className="button button-white" href="#featured">Start exploring <Arrow diagonal /></a><span className="closing-decoration">M</span></div></section>
+    <section className={styles.dealers} aria-labelledby="dealers-title"><div className={styles.dealerIntro}><Eyebrow light>FOR THE PROFESSIONALS BEHIND EVERY SALE</Eyebrow><h2 id="dealers-title">A better way<br />to <em>do business.</em></h2><p>A dedicated dealership workspace designed to bring inventory, enquiries and vehicle information into clearer view.</p><a href="/dashboard" className={styles.lightButton}>Explore dealer workspace <Arrow /></a></div><div className={styles.dealerPreviews}>{dealerProfilePreviews.map((item) => <article key={item.index}><small>{item.index} <i>/</i> {item.marker}</small><h3>{item.title}</h3><p>{item.detail}</p><span>ILLUSTRATIVE PRODUCT PREVIEW</span></article>)}</div></section>
 
-    <footer className="site-footer"><div className="page-width"><div className="footer-main"><div className="footer-brand-col"><Brand light /><p>A more considered way to move.<br />Built for what’s next.</p></div><div className="footer-column"><h3>Explore</h3><a href="#home">Home</a><a href="#featured">Browse vehicles</a><a href="#passport">Trust Passport</a><a href="#about">About MACCHINA</a></div><div className="footer-column"><h3>Discover</h3><a href="#passport">How it works</a><a href="#about">For dealerships</a><a href="#about">Our approach</a></div><div className="footer-note"><span className="footer-note-dot" />Built for a better kind of automotive retail.<span>Clarity at every turn.</span></div></div><div className="footer-bottom"><span>© 2026 MACCHINA Technologies. All rights reserved.</span><span>MACCHINA AUTOMOTIVE <b>·</b> A MACCHINA TECHNOLOGIES PRODUCT</span><a href="#home">Back to top ↑</a></div></div></footer>
+    <section id="trust" className={styles.trust}><div className={styles.trustCopy}><Eyebrow>INTRODUCING THE VEHICLE TRUST PASSPORT</Eyebrow><h2>Know more<br />before <em>you move.</em></h2><p>A vehicle’s story deserves a clearer place. The MACCHINA Vehicle Trust Passport is designed to bring documented vehicle information together in an understandable format.</p><a href="/dashboard" className={styles.textAction}>Explore the dealer workspace <Arrow /></a><small>Passport fields shown are illustrative examples. No inspection or vehicle condition claims are implied.</small></div><div className={styles.passportPreview}><div className={styles.passportTop}><span className={styles.passportMark}>M</span><span>ILLUSTRATIVE FORMAT</span></div><div className={styles.passportVehicle}><span>VEHICLE TRUST PASSPORT</span><h3>Vehicle record preview</h3><p>Example information categories</p></div><div className={styles.passportRows}>{[["Identity & specifications", "Example field"], ["Ownership documents", "Example field"], ["Service records", "Example field"]].map(([title, label]) => <div key={title}><span className={styles.passportDot} /><strong>{title}</strong><small>{label}</small><Arrow diagonal /></div>)}</div><div className={styles.passportBottom}>MACCHINA AUTOMOTIVE <span>DEMONSTRATION</span></div></div></section>
+
+    <section className={styles.viewing} aria-labelledby="viewing-title"><div className={styles.viewingIntro}><Eyebrow>SEE MORE OF EVERY ANGLE</Eyebrow><h2 id="viewing-title">A closer look,<br /><em>when it matters.</em></h2><p>Where a genuine multi-frame exterior sequence is available, buyers can rotate through the vehicle interactively. Standard photography remains clearly presented when it is not.</p><a className={styles.textAction} href="#vehicles">Explore the demonstration catalogue <Arrow /></a></div><div className={styles.viewingSteps}><div className={styles.viewingSignal} aria-hidden="true"><span>360?</span><i /><i /><i /></div><ol><li><b>01</b><span><strong>Captured in sequence</strong><small>Dedicated frames show successive exterior angles.</small></span></li><li><b>02</b><span><strong>Move through the frames</strong><small>Drag with a pointer or touch to inspect the available views.</small></span></li><li><b>03</b><span><strong>Only when supplied</strong><small>No single photograph is represented as a rotating view.</small></span></li></ol><p>360? imagery is not included in the current demonstration inventory.</p></div></section>
+
+    <section id="about" className={styles.why}><div className={styles.whyLead}><Eyebrow>BUILT AROUND WHAT MATTERS</Eyebrow><h2>Good retail begins<br />with <em>understanding.</em></h2><p>MACCHINA Automotive connects vehicle discovery with practical tools for the people who make automotive retail work.</p></div><div className={styles.principles}><article><span>01</span><h3>For vehicle buyers</h3><p>Explore a searchable catalogue and understand what information is available as you consider your next vehicle.</p><a href="#vehicles">Discover vehicles <Arrow /></a></article><article><span>02</span><h3>For dealerships</h3><p>Use a dedicated workspace concept for presenting inventory and organising buyer enquiries.</p><a href="/dashboard">Open dealer workspace <Arrow /></a></article><article><span>03</span><h3>For better-informed decisions</h3><p>Bring documented vehicle information into a clearer view through the Trust Passport concept.</p><a href="#trust">Explore the Passport <Arrow /></a></article></div></section>
+
+    <section className={styles.closing}><Eyebrow light>THE ROAD AHEAD, MADE CLEARER</Eyebrow><h2>Find your next<br /><em>with confidence.</em></h2><a href="#vehicles" className={styles.lightButton}>Explore demonstration vehicles <Arrow /></a></section>
+
+    <footer className={styles.footer}><div className={styles.footerTop}><div><Brand /><p>A more considered automotive experience.</p></div><div className={styles.footerLinks}><div><strong>Discover</strong><a href="#vehicles">Browse vehicles</a><a href="/commercial-vehicles">Trucks & commercial vehicles</a><a href="/specialist-machinery">Specialist machinery</a><a href="#trust">Vehicle Trust Passport</a><a href="#about">About MACCHINA</a></div><div><strong>For dealerships</strong><a href="/dashboard">Dealer workspace</a><a href="/dashboard/vehicles">Vehicle inventory</a><a href="/dashboard">Customer enquiries</a></div><div><strong>Company</strong><a href="#about">MACCHINA Automotive</a><span>XABBY Innovation Technologies Limited</span></div></div></div><div className={styles.footerBottom}><span>© 2026 XABBY Innovation Technologies Limited</span><span>MACCHINA AUTOMOTIVE <i>·</i> A MACCHINA TECHNOLOGIES PRODUCT</span><a href="#home">Back to top ↑</a></div></footer>
+
   </main>;
 }

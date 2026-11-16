@@ -1,0 +1,244 @@
+.inventoryPage {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  color: #142337;
+}
+
+.pageIntro, .formHeading, .photoSectionHeading, .listHeading, .vehicleTitle, .vehicleBottom, .formFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.pageIntro h2, .formHeading h3, .listHeading h3 { margin: 6px 0; color: #10223a; letter-spacing: -.035em; }
+.pageIntro h2 { font-size: clamp(25px, 3vw, 34px); }
+.pageIntro p, .formHeading p, .listHeading p, .photoSectionHeading p { margin: 4px 0 0; color: #748195; font-size: 13px; line-height: 1.55; }
+.eyebrow { color: #77889e; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+.primaryButton, .secondaryButton, .cancelButton, .closeButton, .editButton, .uploadButton, .photoAction, .clearFilters {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.primaryButton { min-height: 40px; padding: 0 15px; color: #fff; background: #1769db; border: 1px solid #1769db; box-shadow: 0 5px 12px #1769db24; }
+.primaryButton:hover { background: #0f56ba; }
+.demoNotice, .feedback { display: flex; align-items: flex-start; gap: 10px; padding: 13px 15px; border: 1px solid #dbe8fa; border-radius: 9px; background: #f4f8ff; color: #51657e; font-size: 11px; line-height: 1.55; }
+.noticeMark { display: grid; flex: 0 0 19px; height: 19px; place-items: center; border-radius: 50%; background: #dceaff; color: #1769db; font-size: 12px; font-weight: 800; }
+.feedback { align-items: center; border-color: #cce8dc; background: #f1fbf6; color: #21714c; }
+.inventoryStats { margin: 0; }
+.formPanel, .listPanel { min-width: 0; padding: 22px; border: 1px solid #e4eaf1; border-radius: 13px; background: #fff; box-shadow: 0 6px 22px #10223a08; }
+.formHeading { align-items: flex-start; margin-bottom: 20px; }
+.formHeading h3, .listHeading h3 { font-size: 20px; }
+.closeButton, .cancelButton { min-height: 36px; padding: 0 12px; border: 1px solid #dce3eb; background: #fff; color: #59687a; }
+.formGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.field { display: grid; min-width: 0; gap: 7px; }
+.field > label, .fieldLabel { color: #42536a; font-size: 11px; font-weight: 700; }
+.field > label span { color: #1769db; }
+.field > label small { margin-left: 5px; color: #8a97a7; font-weight: 500; }
+.field input, .field select, .field textarea, .photoDetails select, .filterField select, .statusControl select { width: 100%; min-width: 0; min-height: 39px; padding: 9px 11px; border: 1px solid #dce3eb; border-radius: 7px; outline: none; background-color: #fff; color: #182a40; font: inherit; font-size: 12px; }
+.field input:focus, .field select:focus, .field textarea:focus, .photoDetails select:focus, .filterField select:focus, .statusControl select:focus, .searchBox input:focus { border-color: #4388e6; box-shadow: 0 0 0 3px #4388e61c; }
+.field textarea { min-height: 100px; resize: vertical; }
+.fullWidth { grid-column: 1 / -1; }
+.fieldHint { color: #8290a0; font-size: 10px; line-height: 1.5; }
+.photoSection { margin-top: 22px; padding-top: 19px; border-top: 1px solid #e9edf2; }
+.photoSectionHeading { align-items: flex-start; }
+.photoSectionHeading h4 { margin: 0; color: #26384e; font-size: 13px; }
+.photoCount { flex: 0 0 auto; padding: 6px 9px; border-radius: 20px; background: #f1f5fa; color: #63748a; font-size: 10px; font-weight: 700; }
+.uploadActions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 15px 0; }
+.uploadButton { position: relative; min-height: 36px; padding: 0 12px; overflow: hidden; border: 1px solid #d9e2ec; background: #fff; color: #42536a; }
+.uploadButton:hover, .photoAction:hover:not(:disabled) { border-color: #a9c9f5; background: #f5f9ff; }
+.uploadLimit { color: #8794a4; font-size: 10px; }
+.visuallyHiddenFile, .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+.uploadButton:focus-within, .photoAction:focus-within { outline: 3px solid #4388e644; }
+.photoGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.photoCard { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); min-width: 0; overflow: hidden; border: 1px solid #e2e8ef; border-radius: 9px; background: #fbfcfe; }
+.photoPreview { position: relative; min-height: 142px; background-color: #e8edf3; background-position: center; background-size: cover; }
+.primaryTag { position: absolute; left: 8px; top: 8px; padding: 5px 7px; border-radius: 4px; background: #10223adc; color: white; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.photoDetails { display: grid; align-content: start; gap: 7px; min-width: 0; padding: 11px; }
+.photoDetails select { min-height: 34px; padding: 7px; font-size: 10px; }
+.photoFilename { overflow: hidden; color: #6c7b8e; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.photoActions { display: flex; flex-wrap: wrap; gap: 5px; }
+.photoAction { min-height: 27px; padding: 0 7px; border: 1px solid #dce3eb; background: #fff; color: #53657a; font-size: 9px; }
+.photoAction:disabled { cursor: not-allowed; opacity: .45; }
+.removeAction { color: #a63c48; }
+.emptyPhotos, .emptyResults { display: grid; justify-items: center; gap: 7px; padding: 25px 15px; border: 1px dashed #d8e0e9; border-radius: 9px; color: #748399; text-align: center; font-size: 11px; }
+.emptyPhotos small { color: #95a0ad; font-size: 10px; }
+.formError { margin: 14px 0 0; color: #b83b48; font-size: 11px; }
+.formFooter { align-items: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #e9edf2; }
+.formFooter > span { color: #8491a1; font-size: 10px; }
+.formFooter > div { display: flex; gap: 8px; }
+.listHeading { align-items: flex-end; }
+.listHeading h3 { margin-bottom: 3px; }
+.listHeading h3 span { display: inline-grid; min-width: 23px; height: 23px; margin-left: 5px; place-items: center; border-radius: 12px; background: #eef4fc; color: #3476ca; font-size: 11px; vertical-align: 2px; }
+.searchBox { display: flex; align-items: center; gap: 8px; width: min(260px, 100%); min-height: 38px; padding: 0 10px; border: 1px solid #dce3eb; border-radius: 7px; color: #718198; }
+.searchBox input { width: 100%; min-width: 0; border: 0; outline: 0; color: #1b2c42; font: inherit; font-size: 11px; }
+.searchBox input:focus { box-shadow: none; }
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 17px 0; padding-bottom: 16px; border-bottom: 1px solid #edf0f4; }
+.filterField { display: grid; gap: 5px; min-width: 140px; color: #738196; font-size: 10px; font-weight: 700; }
+.filterField select { min-height: 34px; padding: 7px 9px; font-size: 11px; }
+.clearFilters { min-height: 34px; padding: 0 9px; border: 1px solid transparent; background: transparent; color: #2772cf; font-size: 10px; }
+.vehicleList { display: grid; gap: 10px; }
+.vehicleCard { display: grid; grid-template-columns: 155px minmax(0, 1fr); min-width: 0; overflow: hidden; border: 1px solid #e5eaf0; border-radius: 9px; background: #fff; }
+.vehicleCover { display: grid; min-height: 142px; place-content: center; gap: 7px; background-color: #edf2f7; background-position: center; background-size: cover; color: #8190a2; text-align: center; }
+.vehicleCover span { font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+.vehicleInfo { display: grid; gap: 16px; min-width: 0; padding: 14px 16px; }
+.vehicleTitle { align-items: flex-start; }
+.stockLabel { color: #7d8a9a; font-size: 9px; font-weight: 700; letter-spacing: .06em; }
+.vehicleTitle h4 { margin: 4px 0; color: #1a2d44; font-size: 15px; }
+.vehicleTitle p { margin: 0; color: #7b8899; font-size: 10px; }
+.statusBadge { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 20px; font-size: 9px; font-weight: 700; }
+.statusBadge > span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.available { background: #e9f7ef; color: #258255; }
+.reserved { background: #fff5df; color: #a87819; }
+.sold { background: #f1edfa; color: #7256aa; }
+.vehicleBottom { align-items: flex-end; }
+.vehiclePrice { color: #102b4c; font-size: 16px; font-weight: 800; }
+.vehiclePrice small { display: block; margin-top: 4px; color: #8390a0; font-size: 9px; font-weight: 500; }
+.vehicleActions { display: flex; align-items: center; gap: 7px; }
+.statusControl select { min-height: 32px; padding: 6px 8px; font-size: 10px; }
+.editButton { min-height: 32px; padding: 0 9px; border: 1px solid #dce3eb; background: #fff; color: #465a73; font-size: 10px; }
+.emptyResults h4 { margin: 2px 0 0; color: #34465c; font-size: 14px; }
+.emptyResults p { margin: 0 0 5px; color: #8290a0; }
+.secondaryButton { min-height: 34px; padding: 0 12px; border: 1px solid #dce3eb; background: white; color: #435a75; }
+
+@media (max-width: 900px) {
+  .photoGrid { grid-template-columns: 1fr; }
+  .vehicleCard { grid-template-columns: 130px minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .inventoryPage { gap: 15px; }
+  .pageIntro { align-items: flex-start; }
+  .pageIntro p { max-width: 30ch; }
+  .pageIntro > .primaryButton { flex: 0 0 auto; padding: 0 10px; font-size: 10px; }
+  .formPanel, .listPanel { padding: 15px; }
+  .formGrid { grid-template-columns: 1fr; gap: 12px; }
+  .fullWidth { grid-column: auto; }
+  .formFooter { align-items: flex-start; flex-direction: column; }
+  .formFooter > div { width: 100%; }
+  .formFooter > div button { flex: 1; }
+  .listHeading { align-items: stretch; flex-direction: column; }
+  .searchBox { width: 100%; }
+  .filters { align-items: stretch; }
+  .filterField { flex: 1 1 125px; }
+  .vehicleCard { grid-template-columns: 1fr; }
+  .vehicleCover { min-height: 180px; }
+  .vehicleBottom { align-items: flex-start; flex-direction: column; }
+  .vehicleActions { width: 100%; }
+  .statusControl { flex: 1; }
+}
+
+@media (max-width: 430px) {
+  .pageIntro { gap: 8px; }
+  .pageIntro h2 { font-size: 25px; }
+  .pageIntro > .primaryButton { min-height: 36px; gap: 5px; }
+  .photoCard { grid-template-columns: 1fr; }
+  .photoPreview { min-height: 165px; }
+  .uploadActions { align-items: stretch; }
+  .uploadButton { flex: 1 1 130px; }
+  .uploadLimit { flex-basis: 100%; }
+  .vehicleInfo { padding: 12px; }
+  .vehicleTitle { gap: 6px; }
+}
+
+/* Catalogue and inventory presentation refinement. */
+.catalogueManager { border: 1px solid #dfe5eb; background: #fff; }
+.catalogueManager > summary { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 17px; color: #3d6f9b; cursor: pointer; list-style: none; }
+.catalogueManager > summary::-webkit-details-marker { display: none; }
+.catalogueManager > summary > span { display: grid; gap: 5px; }
+.catalogueManager > summary strong { color: #23364d; font-size: 13px; }
+.catalogueManager > p { margin: 0; padding: 0 17px 15px; color: #69798d; font-size: 11px; line-height: 1.6; }
+.catalogueForms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0 17px 17px; }
+.catalogueForm { display: grid; align-content: start; gap: 11px; padding: 15px; border: 1px solid #e3e8ed; background: #fafbfd; }
+.catalogueForm h3 { margin: 0 0 2px; color: #26384e; font-size: 12px; }
+.catalogueForm label { display: grid; gap: 6px; color: #53647a; font-size: 10px; font-weight: 650; }
+.catalogueForm label small { color: #8a97a7; font-weight: 400; }
+.catalogueForm input, .catalogueForm select { width: 100%; min-width: 0; min-height: 36px; padding: 8px 9px; border: 1px solid #dce3eb; border-radius: 4px; background: #fff; color: #1b2c42; font: inherit; font-size: 11px; }
+.catalogueButton { justify-self: start; min-height: 34px; padding: 0 11px; border: 1px solid #477baa; background: #477baa; color: #fff; font: inherit; font-size: 10px; font-weight: 650; }
+.catalogueButton:hover { background: #3d6d96; }
+.catalogueError, .catalogueFeedback { margin: 0 17px 12px; color: #a34048; font-size: 10px; }
+.catalogueFeedback { color: #397b61; }
+.catalogueCount { display: block; padding: 0 17px 15px; color: #8491a1; font-size: 9px; }
+.managedModels { display: grid; gap: 7px; margin-top: 2px; }
+.managedModels > span { color: #65758a; font-size: 10px; font-weight: 650; }
+.managedModels ul { display: grid; max-height: 170px; gap: 4px; margin: 0; padding: 0 5px 0 0; overflow: auto; list-style: none; }
+.managedModels li { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border: 1px solid #e3e8ed; background: #fff; color: #53647a; font-size: 10px; }
+.managedModels li > span { overflow: hidden; text-overflow: ellipsis; }
+.managedModels li button { flex: 0 0 auto; padding: 3px 6px; border: 1px solid #e0e5ea; background: #fafbfd; color: #7f4d55; font: inherit; font-size: 9px; }
+.filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; }
+.filterField { min-width: 0; }
+.vehicleList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.vehicleCard { grid-template-columns: minmax(0, 1fr); border-radius: 4px; }
+.vehicleCover { position: relative; min-height: 0; aspect-ratio: 16 / 9; }
+.illustrativePhoto { position: absolute; bottom: 10px; left: 10px; padding: 6px 8px; background: #0b1d33e8; color: #fff; font-size: 8px !important; font-weight: 700; letter-spacing: .09em; }
+.vehicleInfo { gap: 17px; padding: 16px; }
+.vehicleTitle h4 { font-size: 16px; }
+.vehicleTitle p { font-size: 11px; line-height: 1.6; }
+.vehiclePrice { font-size: 17px; }
+.vehicleBottom { gap: 12px; }
+.stockLabel { font-size: 10px; }
+.statusControl select { min-width: 110px; }
+
+@media (max-width: 1100px) {
+  .vehicleList { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .catalogueForm { padding: 12px; }
+}
+
+@media (max-width: 640px) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalogueForms { grid-template-columns: minmax(0, 1fr); }
+  .catalogueManager > summary { padding-inline: 13px; }
+  .catalogueManager > p, .catalogueForms, .catalogueCount { padding-inline: 13px; }
+  .catalogueError, .catalogueFeedback { margin-inline: 13px; }
+  .vehicleTitle h4 { font-size: 14px; }
+  .vehicleTitle p { max-width: 34ch; }
+}
+
+@media (max-width: 390px) {
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .vehicleActions { flex-wrap: wrap; }
+  .statusControl { min-width: 0; }
+  .statusControl select { min-width: 0; }
+}
+
+/* Match the dashboard's restrained navy and slate administrative surfaces. */
+.inventoryPage { color: #26364b; }
+.primaryButton { border-color: #477baa; background: #477baa; border-radius: 4px; box-shadow: none; white-space: nowrap; }
+.primaryButton:hover { background: #3d6d96; }
+.formPanel, .listPanel { border-color: #dfe5eb; border-radius: 5px; box-shadow: 0 1px 2px #14223808; }
+.demoNotice, .feedback { border-color: #dfe5eb; border-radius: 4px; background: #fff; color: #5f6f82; }
+.noticeMark { border-radius: 3px; background: #edf2f6; color: #477baa; }
+.vehicleCard, .photoCard { border-color: #dfe5eb; border-radius: 4px; }
+.available { background: #edf5f1; color: #397b61; }
+.reserved { background: #faf3e6; color: #96712f; }
+.sold { background: #f8eeee; color: #9b5555; }
+.vehiclePrice { color: #142238; }
+.field input, .field select, .field textarea, .photoDetails select, .filterField select, .statusControl select { border-radius: 4px; }
+.searchBox { border-radius: 4px; }
+.uploadButton, .photoAction, .editButton, .cancelButton, .closeButton, .secondaryButton { border-radius: 4px; }
+.statusBadge { border-radius: 3px; }
+
+@media (max-width: 430px) {
+  .pageIntro > .primaryButton { font-size: 11px; }
+}
+
+/* Inventory uses the shared MACCHINA workspace palette and sharper editorial geometry. */
+.inventoryPage{font-family:var(--font-geist-sans),Arial,Helvetica,sans-serif;color:#172c40}
+.pageIntro h2,.formHeading h3,.listHeading h3{font-weight:560;letter-spacing:-.045em}
+.demoNotice,.feedback{border-radius:3px}
+.formPanel,.listPanel{border-color:#dce4e9;border-radius:4px;box-shadow:0 3px 14px rgba(12,30,47,.035)}
+.primaryButton,.secondaryButton,.cancelButton,.closeButton,.editButton,.uploadButton,.photoAction,.clearFilters,.searchBox,.filterField select,.filterField input,.statusControl select{border-radius:3px}
+.primaryButton{background:#112b43;border-color:#112b43;box-shadow:none}
+.primaryButton:hover{background:#1b456a}
+.vehicleCard{grid-template-columns:minmax(150px,205px) minmax(0,1fr);border-radius:4px;box-shadow:0 2px 8px rgba(12,30,47,.025)}
+.vehicleCover{min-height:160px}
+.vehicleInfo{padding:17px 19px}
+.vehicleTitle h4{font-size:16px;letter-spacing:-.025em}
+.photoCard{border-radius:4px}
+.photoPreview{aspect-ratio:1.45}
+.photoAction:hover,.secondaryButton:hover,.cancelButton:hover{border-color:#8da6bb;background:#f6f9fb}
+.inventoryPage :is(button,input,select,textarea,a):focus-visible{outline:2px solid #2679d5;outline-offset:2px}
+@media(max-width:640px){.vehicleCard{grid-template-columns:minmax(0,1fr)}.vehicleCover{min-height:205px;aspect-ratio:1.65}.vehicleInfo{padding:14px}.pageIntro,.formHeading,.photoSectionHeading,.listHeading,.vehicleTitle,.vehicleBottom,.formFooter{align-items:flex-start;flex-direction:column}.pageIntro>.primaryButton{width:100%}.filterField{min-width:min(100%,145px)}}
